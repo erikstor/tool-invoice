@@ -1,0 +1,19 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: invoice-studio-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: invoice_studio
+    volumes:
+      - invoice-studio-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  invoice-studio-mongo:

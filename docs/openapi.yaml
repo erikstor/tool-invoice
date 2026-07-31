@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: Invoice Studio API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:4000/api
+paths:
+  /health:
+    get:
+      responses:
+        "200": { description: API activa }
+  /bootstrap:
+    get:
+      responses:
+        "200": { description: Perfil, historial, configuracion y token CSRF }
+  /azure/connect:
+    post:
+      summary: Valida y conserva temporalmente un PAT
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "200": { description: Conexion validada }
+        "401": { description: PAT invalido o sin permiso }
+    delete:
+      summary: Destruye la sesion y el PAT
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "200": { description: Desconectado }
+  /azure/work-items:
+    get:
+      parameters:
+        - in: query
+          name: assignee
+          schema: { type: string, format: email }
+        - in: query
+          name: workItemType
+          schema: { type: string }
+      responses:
+        "200": { description: HUs agrupables por sprint }
+        "401": { description: Azure no conectado }
+  /profile:
+    put:
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "200": { description: Perfil guardado }
+  /invoices/preview:
+    post:
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "200": { description: HTML standalone, content-type text/html }
+  /invoices/issue:
+    post:
+      parameters:
+        - $ref: "#/components/parameters/Csrf"
+      responses:
+        "201": { description: HTML y PDF emitidos }
+        "409": { description: Colision de archivo, sin sobrescritura }
+  /invoices:
+    get:
+      responses:
+        "200": { description: Historial de facturas }
+components:
+  parameters:
+    Csrf:
+      in: header
+      name: x-csrf-token
+      required: true
+      schema: { type: string }
